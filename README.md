@@ -5,7 +5,9 @@ rent construction, photography, vehicle, agriculture, electronics and event
 equipment from local owners across Bangladesh. Built with Express, TypeScript
 and MongoDB (Mongoose).
 
-**Live API:** TBD after deployment
+**Live API:** https://rentforge-server-zq02.onrender.com
+
+**Live client:** https://rentforge-client.vercel.app
 
 **Client:** RentForge client (Next.js + BetterAuth) — the client issues JWTs,
 this server verifies them against the client's JWKS endpoint and reads each
@@ -92,10 +94,17 @@ categories (plus 2 pending listings for testing the admin approval flow) and
 6 customer reviews. It is safe to re-run.
 
 Seeded equipment belongs to demo owners such as `owner@rentforge.demo`.
-To try the dashboards, register accounts on the client first, then set their
-roles (`customer` is the default; use the admin panel, or set `ADMIN_EMAIL`
-in `.env` and re-run the seed to create your first admin, who can then
-promote an account to `owner`).
+Production demo accounts (already registered and seeded on the live site):
+
+| Role     | Email                    | Password       |
+| -------- | ------------------------ | -------------- |
+| Admin    | `admin@rentforge.demo`    | `Admin@123`    |
+| Owner    | `owner@rentforge.demo`    | `Owner@123`    |
+| Customer | `customer@rentforge.demo` | `Customer@123` |
+
+For a fresh database, register accounts on the client first, then set
+`ADMIN_EMAIL` in `.env` and run the seed to promote your first admin (or call
+`POST /api/seed/bootstrap` once while the catalogue is still empty).
 
 ## Payments (Stripe Test Mode)
 
