@@ -10,6 +10,7 @@ import customerRoutes from './routes/customer';
 import paymentRoutes from './routes/payments';
 import ownerRoutes from './routes/owner';
 import adminRoutes from './routes/admin';
+import seedRoutes from './routes/seed';
 
 dotenv.config();
 
@@ -44,6 +45,7 @@ app.use('/api', customerRoutes);
 app.use('/api', paymentRoutes);
 app.use('/api', ownerRoutes);
 app.use('/api', adminRoutes);
+app.use('/api', seedRoutes);
 
 // 404 for unknown API routes
 app.use((req: Request, res: Response) => {

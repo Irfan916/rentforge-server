@@ -261,15 +261,8 @@ const REVIEWS = [
   },
 ];
 
-const seed = async () => {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) {
-    console.error('MONGODB_URI is not set. Copy .env.example to .env and fill it in first.');
-    process.exit(1);
-  }
-
-  await mongoose.connect(uri);
-  console.log('Connected to MongoDB. Seeding RentForge data...');
+export const seedDatabase = async () => {
+  console.log('Seeding RentForge data...');
 
   for (const item of EQUIPMENT) {
     const { owner, ...fields } = item;
@@ -290,6 +283,7 @@ const seed = async () => {
     console.log(`  review: ${review.customerName}`);
   }
 
+  let adminPromoted = false;
   const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   if (adminEmail) {
     const admin: any = await User.findOneAndUpdate(
@@ -298,6 +292,7 @@ const seed = async () => {
       { new: true }
     ).lean();
     if (admin) {
+      adminPromoted = true;
       console.log(`Promoted ${adminEmail} to admin.`);
     } else {
       console.log(
@@ -314,12 +309,26 @@ const seed = async () => {
     Review.countDocuments(),
   ]);
   console.log(`Seed complete: ${approved} approved equipment, ${pending} pending, ${reviews} reviews.`);
+  return { approved, pending, reviews, adminPromoted };
+};
 
+const seed = async () => {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    console.error('MONGODB_URI is not set. Copy .env.example to .env and fill it in first.');
+    process.exit(1);
+  }
+  await mongoose.connect(uri);
+  console.log('Connected to MongoDB.');
+  await seedDatabase();
   await mongoose.disconnect();
 };
 
-seed().catch(async (error) => {
-  console.error('Seed failed:', error);
-  await mongoose.disconnect().catch(() => undefined);
-  process.exit(1);
-});
+// Only run as a CLI script (npm run seed), not when imported by the API.
+if (process.argv[1] && /seed\.(ts|js)$/.test(process.argv[1])) {
+  seed().catch(async (error) => {
+    console.error('Seed failed:', error);
+    await mongoose.disconnect().catch(() => undefined);
+    process.exit(1);
+  });
+}
