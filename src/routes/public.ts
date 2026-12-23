@@ -49,7 +49,7 @@ router.get('/stats', async (req: Request, res: Response) => {
   try {
     const [totalEquipment, totalOwners, totalCustomers, totalRentals] = await Promise.all([
       Equipment.countDocuments({ status: 'approved' }),
-      User.countDocuments({ role: 'owner' }),
+      Equipment.distinct('ownerEmail', { status: 'approved' }).then((emails) => emails.length),
       User.countDocuments({ role: 'customer' }),
       Booking.countDocuments({
         paymentStatus: 'paid',
